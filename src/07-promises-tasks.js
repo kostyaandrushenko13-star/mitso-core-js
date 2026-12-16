@@ -96,8 +96,17 @@ function getFastestPromise(array) {
  *    });
  *
  */
-function chainPromises(/* array, action */) {
-  throw new Error('Not implemented');
+function chainPromises(array, action) {
+  const safe = array.map((p) => p.then((value) => ({ ok: true, value }), () => ({ ok: false })));
+  return safe
+    .reduce(
+      (chain, next) => chain.then((acc) => next.then((r) => {
+        if (!r.ok) return acc;
+        return { has: true, value: acc.has ? action(acc.value, r.value) : r.value };
+      })),
+      Promise.resolve({ has: false }),
+    )
+    .then((acc) => acc.value);
 }
 
 module.exports = {
