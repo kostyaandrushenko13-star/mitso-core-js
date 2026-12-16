@@ -110,33 +110,52 @@ function fromJSON(proto, json) {
  *  For more examples see unit tests.
  */
 
+const ERR_ONCE = 'Element, id and pseudo-element should not occur '
+  + 'more then one time inside the selector';
+const ERR_ORDER = 'Selector parts should be arranged in the following order: '
+  + 'element, id, class, attribute, pseudo-class, pseudo-element';
+
+class CssSelector {
+  constructor() {
+    this.parts = [];
+    this.lastOrder = 0;
+    this.used = {};
+  }
+
+  add(order, str, once) {
+    if (once && this.used[order]) throw new Error(ERR_ONCE);
+    if (order < this.lastOrder) throw new Error(ERR_ORDER);
+    this.used[order] = true;
+    this.lastOrder = order;
+    this.parts.push(str);
+    return this;
+  }
+
+  element(value) { return this.add(1, value, true); }
+
+  id(value) { return this.add(2, `#${value}`, true); }
+
+  class(value) { return this.add(3, `.${value}`, false); }
+
+  attr(value) { return this.add(4, `[${value}]`, false); }
+
+  pseudoClass(value) { return this.add(5, `:${value}`, false); }
+
+  pseudoElement(value) { return this.add(6, `::${value}`, true); }
+
+  stringify() { return this.parts.join(''); }
+}
 const cssSelectorBuilder = {
-  element(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  id(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  class(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  attr(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  pseudoClass(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  pseudoElement(/* value */) {
-    throw new Error('Not implemented');
-  },
-
-  combine(/* selector1, combinator, selector2 */) {
-    throw new Error('Not implemented');
+  element(value) { return new CssSelector().element(value); },
+  id(value) { return new CssSelector().id(value); },
+  class(value) { return new CssSelector().class(value); },
+  attr(value) { return new CssSelector().attr(value); },
+  pseudoClass(value) { return new CssSelector().pseudoClass(value); },
+  pseudoElement(value) { return new CssSelector().pseudoElement(value); },
+  combine(selector1, combinator, selector2) {
+    const res = new CssSelector();
+    res.parts.push(`${selector1.stringify()} ${combinator} ${selector2.stringify()}`);
+    return res;
   },
 };
 
