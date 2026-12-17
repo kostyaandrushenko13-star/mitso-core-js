@@ -348,8 +348,12 @@ function toNaryString(num, n) {
  *   ['/web/assets/style.css', '/.bin/mocha',  '/read.me'] => '/'
  *   ['/web/favicon.ico', '/web-scripts/dump', '/verbalizer/logs'] => '/'
  */
-function getCommonDirectoryPath(/* pathes */) {
-  throw new Error('Not implemented');
+function getCommonDirectoryPath(pathes) {
+  const parts = pathes.map((p) => p.split('/'));
+  const first = parts[0];
+  const idx = first.findIndex((seg, i) => parts.some((d) => d[i] !== seg));
+  const prefix = idx === -1 ? first.slice(0, -1) : first.slice(0, idx);
+  return prefix.length ? `${prefix.join('/')}/` : '';
 }
 
 /**
