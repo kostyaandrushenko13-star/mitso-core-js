@@ -105,8 +105,15 @@ function memoize(func) {
  * }, 2);
  * retryer() => 2
  */
-function retry(/* func, attempts */) {
-  throw new Error('Not implemented');
+function retry(func, attempts) {
+  return function retried() {
+    try {
+      return func();
+    } catch (e) {
+      if (attempts <= 1) throw e;
+      return retry(func, attempts - 1)();
+    }
+  };
 }
 
 /**
