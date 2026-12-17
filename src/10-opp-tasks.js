@@ -22,36 +22,27 @@
  */
 
 class PaginationHelper {
-  // The constructor takes in an array of items and a integer indicating how many
-  // items fit within a single page
-  constructor(/* collection, itemsPerPage */) {
-    throw new Error('Not implemented');
+  constructor(collection, countOnPage) {
+    this.collection = collection;
+    this.countOnPage = countOnPage;
   }
 
-  // returns the number of items within the entire collection
   itemCount() {
-    console.log(this);
-    throw new Error('Not implemented');
+    return this.collection.length;
   }
 
-  // returns the number of pages
   pageCount() {
-    console.log(this);
-    throw new Error('Not implemented');
+    return Math.ceil(this.collection.length / this.countOnPage);
   }
 
-  // returns the number of items on the current page. page_index is zero based.
-  // this method should return -1 for pageIndex values that are out of range
-  pageItemCount() {
-    console.log(this);
-    throw new Error('Not implemented');
+  pageItemCount(pageIndex) {
+    if (pageIndex < 0 || pageIndex >= this.pageCount()) return -1;
+    return Math.min(this.countOnPage, this.collection.length - pageIndex * this.countOnPage);
   }
 
-  // determines what page an item is on. Zero based indexes
-  // this method should return -1 for itemIndex values that are out of range
-  pageIndex() {
-    console.log(this);
-    throw new Error('Not implemented');
+  pageIndex(itemIndex) {
+    if (itemIndex < 0 || itemIndex >= this.collection.length) return -1;
+    return Math.floor(itemIndex / this.countOnPage);
   }
 }
 
